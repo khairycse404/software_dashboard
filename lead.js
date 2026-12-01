@@ -577,8 +577,11 @@
       localStorage.setItem(STORAGE_TOKEN, state.token);
 
       $("authGate").hidden = true;
+      $("authGate").style.display = "none";
       $("workspace").hidden = false;
+      $("workspace").style.display = "";
       $("navActions").hidden = false;
+      $("navActions").style.display = "flex";
 
       await syncAll();
     } catch (err) {
@@ -595,8 +598,11 @@
     if (state.autoTimer) clearInterval(state.autoTimer);
     $("chkAutoRefresh").checked = false;
     $("workspace").hidden = true;
+    $("workspace").style.display = "none";
     $("navActions").hidden = true;
+    $("navActions").style.display = "none";
     $("authGate").hidden = false;
+    $("authGate").style.display = "grid";
     $("inputToken").value = "";
   }
 
