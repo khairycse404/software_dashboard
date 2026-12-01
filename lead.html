@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lead Monitor · Penguins MATE ROV 2027 · Software Workshops</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" href="assets/logo-favicon.png" />
+  <link rel="stylesheet" href="style.css?v=10" />
+  <link rel="stylesheet" href="lead.css?v=1" />
+</head>
+<body>
+  <div class="water-rays" aria-hidden="true"></div>
+
+  <header class="navbar">
+    <div class="nav-inner">
+      <div class="brand">
+        <span class="logo-badge" title="Team Penguins">
+          <img src="assets/logo-penguins.png?v=4" alt="Team Penguins logo" />
+        </span>
+        <span class="logo-badge logo-badge--ieee" title="IEEE Zagazig Student Branch">
+          <img src="assets/logo-ieee.png?v=4" alt="IEEE Zagazig Student Branch logo" />
+        </span>
+        <div class="brand-text">
+          <strong>LEAD MONITOR</strong>
+          <span>Software Workshops · 2027</span>
+        </div>
+      </div>
+
+      <nav class="nav-links" aria-label="Navigation">
+        <a href="index.html">← Public Dashboard</a>
+      </nav>
+
+      <div class="lead-nav-actions" id="navActions" hidden>
+        <span class="quota-pill" id="quotaPill" title="GitHub API calls remaining this hour">API: —</span>
+        <button type="button" class="btn btn--ghost" id="btnLock">Lock</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="lead-main">
+    <!-- ===================== LOCK / LOGIN GATE ===================== -->
+    <section class="auth-gate" id="authGate" aria-labelledby="authTitle">
+      <div class="auth-card">
+        <p class="eyebrow">Private · Software Lead Only</p>
+        <h1 id="authTitle">Workshop Submission Monitor</h1>
+        <p class="auth-desc">
+          Connect your fine-grained GitHub Personal Access Token (<code>Contents: Read &amp; Write</code> on
+          <code>penguins-2027-workshops</code>). Your token stays strictly in this browser's
+          <code>localStorage</code> and is never stored in the repo.
+        </p>
+
+        <form id="authForm" class="lead-form">
+          <label class="field">
+            <span>Workshops Repository (<code>owner/repo</code>)</span>
+            <input type="text" id="inputRepo" required placeholder="khairycse404/penguins-2027-workshops" value="khairycse404/penguins-2027-workshops" autocomplete="off" />
+          </label>
+          <label class="field">
+            <span>GitHub Personal Access Token (PAT)</span>
+            <input type="password" id="inputToken" required placeholder="github_pat_..." autocomplete="off" />
+          </label>
+          <p class="form-error" id="authError" role="alert" hidden></p>
+          <button type="submit" class="btn btn--primary btn--full" id="btnUnlock">
+            Unlock &amp; Sync GitHub
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ===================== MONITOR WORKSPACE ===================== -->
+    <section class="workspace" id="workspace" hidden>
+      <!-- Status / Toast Banner -->
+      <div class="status-bar" id="statusBar" role="status" aria-live="polite" hidden></div>
+
+      <!-- KPI Cards -->
+      <div class="kpi-grid" aria-label="Workshop summary metrics">
+        <article class="kpi-card">
+          <span class="kpi-label">Software Members</span>
+          <strong class="kpi-val" id="kpiMembers">0</strong>
+          <small id="kpiTracks">ROS · AI · GUI</small>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Active Tasks</span>
+          <strong class="kpi-val" id="kpiTasks">0</strong>
+          <small id="kpiRepoLabel">—</small>
+        </article>
+        <article class="kpi-card kpi-card--ok">
+          <span class="kpi-label">Submitted</span>
+          <strong class="kpi-val" id="kpiSubmitted">0%</strong>
+          <small id="kpiSubmittedDetail">0 on time · 0 late</small>
+        </article>
+        <article class="kpi-card kpi-card--warn">
+          <span class="kpi-label">Missing</span>
+          <strong class="kpi-val" id="kpiMissing">0</strong>
+          <small id="kpiLastSync">Not synced yet</small>
+        </article>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="toolbar">
+        <div class="filter-group" role="group" aria-label="Filter by track">
+          <button type="button" class="pill is-active" data-track="All">All</button>
+          <button type="button" class="pill" data-track="ROS">ROS</button>
+          <button type="button" class="pill" data-track="AI">AI</button>
+          <button type="button" class="pill" data-track="GUI">GUI</button>
+        </div>
+
+        <div class="toolbar-actions">
+          <label class="toggle-chip" title="Check GitHub every 60 seconds for new pushes">
+            <input type="checkbox" id="chkAutoRefresh" />
+            <span>Auto-sync (60s)</span>
+          </label>
+          <button type="button" class="btn btn--ghost" id="btnNotifyPerm">Enable Alerts</button>
+          <button type="button" class="btn btn--ghost" id="btnRefresh">↻ Sync Now</button>
+          <button type="button" class="btn btn--secondary" id="btnOpenMember">+ Member</button>
+          <button type="button" class="btn btn--primary" id="btnOpenTask">+ Add Task</button>
+        </div>
+      </div>
+
+      <!-- Active Tasks Strip -->
+      <div class="tasks-strip" id="tasksStrip" aria-label="Configured workshop tasks"></div>
+
+      <!-- Submissions Matrix -->
+      <div class="matrix-wrap">
+        <table class="matrix-table" id="matrixTable">
+          <thead id="matrixHead"></thead>
+          <tbody id="matrixBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== ADD / EDIT TASK DIALOG ===================== -->
+  <dialog class="lead-dialog" id="taskDialog" aria-labelledby="taskDialogTitle">
+    <form method="dialog" id="taskForm" class="lead-form">
+      <div class="dialog-head">
+        <h2 id="taskDialogTitle">Add Workshop Task</h2>
+        <button type="button" class="icon-close" data-close="taskDialog" aria-label="Close">✕</button>
+      </div>
+      <label class="field">
+        <span>Task Folder Name (exact folder members push into)</span>
+        <input type="text" id="taskFolder" required pattern="[a-zA-Z0-9._-]+" placeholder="task-2" />
+      </label>
+      <label class="field">
+        <span>Task Title</span>
+        <input type="text" id="taskTitle" required placeholder="Workshop Task 2 — ROS 2 Nodes & Topics" />
+      </label>
+      <div class="field-row">
+        <label class="field">
+          <span>Target Track</span>
+          <select id="taskTrack">
+            <option value="All">All Tracks</option>
+            <option value="ROS">ROS</option>
+            <option value="AI">AI</option>
+            <option value="GUI">GUI</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Deadline (Local Time)</span>
+          <input type="datetime-local" id="taskDeadline" required />
+        </label>
+      </div>
+      <label class="field">
+        <span>Brief Description (optional)</span>
+        <textarea id="taskDesc" rows="2" placeholder="What should members put inside this folder?"></textarea>
+      </label>
+      <div class="dialog-foot">
+        <button type="button" class="btn btn--ghost" data-close="taskDialog">Cancel</button>
+        <button type="submit" class="btn btn--primary" id="btnSaveTask">Save to GitHub</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ===================== ADD MEMBER DIALOG ===================== -->
+  <dialog class="lead-dialog" id="memberDialog" aria-labelledby="memberDialogTitle">
+    <form method="dialog" id="memberForm" class="lead-form">
+      <div class="dialog-head">
+        <h2 id="memberDialogTitle">Add / Update Member</h2>
+        <button type="button" class="icon-close" data-close="memberDialog" aria-label="Close">✕</button>
+      </div>
+      <label class="field">
+        <span>Member Name</span>
+        <input type="text" id="memberName" required placeholder="Wateen Walid" />
+      </label>
+      <div class="field-row">
+        <label class="field">
+          <span>Track</span>
+          <select id="memberTrack">
+            <option value="ROS">ROS</option>
+            <option value="AI">AI</option>
+            <option value="GUI">GUI</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Branch Name (exact)</span>
+          <input type="text" id="memberBranch" required pattern="[a-zA-Z0-9._/-]+" placeholder="wateen-walid" />
+        </label>
+      </div>
+      <label class="field">
+        <span>GitHub Username (optional)</span>
+        <input type="text" id="memberGithub" placeholder="wateen-dev" />
+      </label>
+      <div class="dialog-foot">
+        <button type="button" class="btn btn--ghost" data-close="memberDialog">Cancel</button>
+        <button type="submit" class="btn btn--primary" id="btnSaveMember">Save to GitHub</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ===================== QUICK REVIEW / GRADE DIALOG ===================== -->
+  <dialog class="lead-dialog" id="gradeDialog" aria-labelledby="gradeDialogTitle">
+    <form method="dialog" id="gradeForm" class="lead-form">
+      <div class="dialog-head">
+        <h2 id="gradeDialogTitle">Review Submission</h2>
+        <button type="button" class="icon-close" data-close="gradeDialog" aria-label="Close">✕</button>
+      </div>
+      <p class="grade-meta" id="gradeMeta"></p>
+      <div class="field-row">
+        <label class="field">
+          <span>Score (e.g. 9/10 or 95)</span>
+          <input type="text" id="gradeScore" placeholder="10/10" />
+        </label>
+        <label class="field">
+          <span>Review Status</span>
+          <select id="gradeStatus">
+            <option value="">Not Reviewed</option>
+            <option value="Approved">Approved</option>
+            <option value="Needs Changes">Needs Changes</option>
+          </select>
+        </label>
+      </div>
+      <label class="field">
+        <span>Private Lead Notes</span>
+        <textarea id="gradeNote" rows="3" placeholder="Code quality, bugs, follow-up questions..."></textarea>
+      </label>
+      <div class="dialog-foot">
+        <a href="#" target="_blank" rel="noopener" class="btn btn--ghost" id="gradeGithubLink">Open on GitHub ↗</a>
+        <div class="spacer"></div>
+        <button type="button" class="btn btn--ghost" data-close="gradeDialog">Cancel</button>
+        <button type="submit" class="btn btn--primary" id="btnSaveGrade">Save Review</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="lead.js?v=1"></script>
+</body>
+</html>
