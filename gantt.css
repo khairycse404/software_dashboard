@@ -1,0 +1,559 @@
+/* ==========================================================
+   Team Penguins · MATE ROV 2027 · Cross-Team Dependency Gantt
+   Relative-duration DAG scheduler + interactive SVG arrows
+   ========================================================== */
+
+.gantt-shell {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.gantt-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.gantt-kpi {
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  background: rgba(22, 42, 86, 0.5);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.gantt-kpi span {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-faint);
+  font-weight: 700;
+}
+
+.gantt-kpi strong {
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--white);
+}
+
+.gantt-kpi small {
+  font-size: 0.76rem;
+  color: var(--text-dim);
+}
+
+.gantt-kpi--crit { border-color: rgba(251, 146, 60, 0.45); }
+
+/* ---------- Controls Toolbar ---------- */
+.gantt-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.gantt-filters,
+.gantt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.g-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-dim);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.g-pill:hover { color: var(--white); border-color: var(--line-strong); }
+.g-pill.is-active {
+  background: var(--peri);
+  color: var(--ink);
+  border-color: var(--peri);
+}
+
+.g-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: rgba(22, 42, 86, 0.55);
+  color: var(--white);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.14s ease, border-color 0.14s ease;
+}
+
+.g-btn:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--line-strong); }
+.g-btn--primary { background: var(--peri); color: var(--ink); border-color: var(--peri); }
+.g-btn--primary:hover { background: var(--white); }
+.g-btn--accent { background: rgba(251, 146, 60, 0.2); border-color: rgba(251, 146, 60, 0.55); color: #fed7aa; }
+.g-btn--accent.is-on { background: #f97316; color: #0b1938; border-color: #f97316; }
+.g-btn--danger { background: rgba(239, 68, 68, 0.16); border-color: rgba(248, 113, 113, 0.45); color: #fecaca; }
+
+.g-date-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: rgba(0, 1, 63, 0.6);
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  font-weight: 600;
+}
+
+.g-date-chip input {
+  background: transparent;
+  border: 0;
+  color: var(--white);
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+/* ---------- Draft / Edit Banner ---------- */
+.gantt-edit-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  font-size: 0.83rem;
+  color: #e0f2fe;
+}
+.gantt-edit-bar[hidden] { display: none !important; }
+
+.gantt-edit-bar__btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.gantt-toast {
+  padding: 9px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 0.84rem;
+  font-weight: 600;
+  background: rgba(34, 197, 94, 0.16);
+  border: 1px solid rgba(74, 222, 128, 0.45);
+  color: #dcfce7;
+}
+.gantt-toast.is-err {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(248, 113, 113, 0.5);
+  color: #fecaca;
+}
+.gantt-toast[hidden] { display: none !important; }
+
+/* ---------- Gantt Board Container ---------- */
+.gantt-board-wrap {
+  position: relative;
+  overflow-x: auto;
+  border-radius: var(--radius);
+  border: 1px solid var(--line-strong);
+  background: rgba(0, 1, 63, 0.68);
+  backdrop-filter: blur(14px);
+}
+
+.gantt-board {
+  position: relative;
+  min-width: 100%;
+}
+
+.gantt-header {
+  display: flex;
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background: rgba(22, 42, 86, 0.96);
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.gantt-col-label {
+  position: sticky;
+  left: 0;
+  z-index: 8;
+  width: 310px;
+  min-width: 310px;
+  padding: 12px 14px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--peri);
+  background: rgba(22, 42, 86, 0.98);
+  border-right: 1px solid var(--line-strong);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.gantt-days-head {
+  display: flex;
+  position: relative;
+}
+
+.gantt-day-cell {
+  width: var(--day-w, 38px);
+  min-width: var(--day-w, 38px);
+  padding: 8px 2px;
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-dim);
+  border-right: 1px solid rgba(213, 219, 253, 0.08);
+  user-select: none;
+}
+
+.gantt-day-cell.is-week {
+  color: var(--peri);
+  background: rgba(213, 219, 253, 0.06);
+  border-left: 1px solid rgba(213, 219, 253, 0.22);
+}
+
+.gantt-day-cell small {
+  display: block;
+  font-size: 0.64rem;
+  font-weight: 500;
+  color: var(--text-faint);
+}
+
+/* ---------- Rows & Bars ---------- */
+.gantt-body {
+  position: relative;
+}
+
+.gantt-row {
+  display: flex;
+  height: 58px;
+  border-bottom: 1px solid rgba(213, 219, 253, 0.09);
+  transition: opacity 0.16s ease, background 0.15s ease;
+}
+
+.gantt-row:hover { background: rgba(213, 219, 253, 0.05); }
+.gantt-row.is-dim { opacity: 0.28; }
+.gantt-row.is-hi  { background: rgba(213, 219, 253, 0.09); }
+
+.gantt-row-info {
+  position: sticky;
+  left: 0;
+  z-index: 5;
+  width: 310px;
+  min-width: 310px;
+  padding: 8px 14px;
+  background: rgba(5, 13, 62, 0.96);
+  border-right: 1px solid var(--line-strong);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+}
+
+.gantt-row-top {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.g-id {
+  font-family: Consolas, monospace;
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: rgba(213, 219, 253, 0.14);
+  color: var(--peri);
+  flex: none;
+}
+
+.g-name {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--white);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gantt-row-sub {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+}
+
+.g-team-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.g-lock-tag {
+  font-size: 0.67rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.2);
+  color: #fde68a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.g-done-tag {
+  font-size: 0.67rem;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(34, 197, 94, 0.22);
+  color: #86efac;
+}
+
+.gantt-track {
+  position: relative;
+  flex: 1;
+  background-image: linear-gradient(to right, rgba(213, 219, 253, 0.06) 1px, transparent 1px);
+  background-size: var(--day-w, 38px) 100%;
+}
+
+/* ---------- Gantt Task Bar ---------- */
+.g-bar {
+  position: absolute;
+  top: 12px;
+  height: 34px;
+  border-radius: 9px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #ffffff;
+  cursor: pointer;
+  z-index: 3;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32);
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  transition: transform 0.12s ease, box-shadow 0.15s ease;
+  overflow: hidden;
+}
+
+.g-bar:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(213, 219, 253, 0.25);
+  z-index: 4;
+}
+
+.g-bar__txt {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.g-bar__dur {
+  font-size: 0.68rem;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.28);
+  flex: none;
+}
+
+/* Team Colors */
+.team-Mechanical  { background: linear-gradient(135deg, #15803d, #16a34a); }
+.team-Electrical  { background: linear-gradient(135deg, #b45309, #d97706); }
+.team-ROS         { background: linear-gradient(135deg, #1d4ed8, #2563eb); }
+.team-AI          { background: linear-gradient(135deg, #0e7490, #06b6d4); }
+.team-GUI         { background: linear-gradient(135deg, #6d28d9, #9333ea); }
+.team-Integration { background: linear-gradient(135deg, #334155, #64748b); border-color: var(--peri); }
+
+.g-bar.is-done {
+  opacity: 0.72;
+  border-style: dashed;
+}
+
+.g-bar.is-critical {
+  box-shadow: 0 0 0 2px #fb923c, 0 0 18px rgba(251, 146, 60, 0.45);
+  border-color: #fed7aa;
+}
+
+/* ---------- SVG Dependency Arrows ---------- */
+.gantt-svg {
+  position: absolute;
+  top: 0;
+  left: 310px;
+  pointer-events: none;
+  z-index: 2;
+  overflow: visible;
+}
+
+.g-arrow {
+  fill: none;
+  stroke: rgba(213, 219, 253, 0.45);
+  stroke-width: 1.8;
+  transition: stroke 0.15s ease, opacity 0.15s ease, stroke-width 0.15s ease;
+}
+
+.g-arrow.is-dim { opacity: 0.1; }
+.g-arrow.is-hi { stroke: #38bdf8; stroke-width: 2.6; opacity: 1; }
+.g-arrow.is-critical { stroke: #fb923c; stroke-width: 2.4; opacity: 0.95; }
+
+/* ---------- Legend ---------- */
+.gantt-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  font-size: 0.78rem;
+  color: var(--text-dim);
+}
+
+.gantt-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ---------- Native <dialog> Editor Modal ---------- */
+.gantt-dialog {
+  width: min(540px, calc(100vw - 24px));
+  padding: 24px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line-strong);
+  background: #0d1c44;
+  color: var(--white);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+}
+
+.gantt-dialog::backdrop {
+  background: rgba(0, 1, 35, 0.74);
+  backdrop-filter: blur(4px);
+}
+
+.g-dlg-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.g-dlg-head h3 { font-size: 1.15rem; }
+
+.g-dlg-close {
+  background: transparent;
+  border: 0;
+  color: var(--text-dim);
+  font-size: 1.1rem;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+.g-dlg-close:hover { background: rgba(255, 255, 255, 0.1); color: var(--white); }
+
+.g-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.g-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--peri);
+}
+
+.g-field input,
+.g-field select,
+.g-field textarea {
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong);
+  background: rgba(0, 1, 63, 0.72);
+  color: var(--white);
+  font: inherit;
+  font-weight: 400;
+}
+
+.g-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.g-deps-box {
+  max-height: 150px;
+  overflow-y: auto;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: rgba(0, 1, 63, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.g-dep-opt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--white);
+  cursor: pointer;
+}
+
+.g-dep-opt input { width: auto; accent-color: var(--peri); }
+
+.g-quick-delay {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(213, 219, 253, 0.08);
+  border: 1px solid var(--line);
+  font-size: 0.8rem;
+  color: var(--text-dim);
+}
+
+.g-dlg-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+.g-dlg-foot .g-spacer { flex: 1; }
+
+@media (max-width: 820px) {
+  .gantt-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gantt-col-label, .gantt-row-info { width: 220px; min-width: 220px; }
+  .gantt-svg { left: 220px; }
+  .g-row-2 { grid-template-columns: 1fr; }
+}

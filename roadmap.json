@@ -1,0 +1,146 @@
+{
+  "title": "Penguins MATE ROV 2027 — Cross-Team Dependency Roadmap",
+  "kickoffDate": "",
+  "tasks": [
+    {
+      "id": "M-01",
+      "name": "Seal Underwater Camera Housing",
+      "team": "Mechanical",
+      "owner": "Aya (Mech)",
+      "duration": 4,
+      "dependsOn": [],
+      "status": "In Progress",
+      "notes": "Waterproof acrylic dome + O-ring pressure test before handing camera to AI team."
+    },
+    {
+      "id": "AI-01",
+      "name": "Collect Pool Dataset (Sealed Camera)",
+      "team": "AI",
+      "owner": "Habiba Alaaeldin",
+      "duration": 5,
+      "dependsOn": ["M-01"],
+      "status": "Not Started",
+      "notes": "Capture underwater props under glare & blue tint once M-01 camera housing is sealed."
+    },
+    {
+      "id": "AI-02",
+      "name": "Train YOLO11-OBB + Color Correction",
+      "team": "AI",
+      "owner": "Mohamed NourEldeen",
+      "duration": 4,
+      "dependsOn": ["AI-01"],
+      "status": "Not Started",
+      "notes": "Gray World + CLAHE preprocessing + ByteTrack IDs exported to ONNX/TensorRT."
+    },
+    {
+      "id": "M-02",
+      "name": "ROV Frame & Thruster Mounts",
+      "team": "Mechanical",
+      "owner": "Zeyad (Mech)",
+      "duration": 7,
+      "dependsOn": [],
+      "status": "In Progress",
+      "notes": "6-thruster vector geometry frame fabrication & buoyancy foam placement."
+    },
+    {
+      "id": "M-03",
+      "name": "Main Electronics Enclosure & Sealing",
+      "team": "Mechanical",
+      "owner": "Mohamed Hisham",
+      "duration": 5,
+      "dependsOn": ["M-02"],
+      "status": "Not Started",
+      "notes": "Watertight tube + penetrators sized for RPi 4, ESP32, and ESCs."
+    },
+    {
+      "id": "E-01",
+      "name": "Power Distribution & ESC Harness",
+      "team": "Electrical",
+      "owner": "Moaz (Elec)",
+      "duration": 5,
+      "dependsOn": ["M-02"],
+      "status": "Not Started",
+      "notes": "48V/12V bus, fuses, current sensor, and 6x ESC PWM wiring."
+    },
+    {
+      "id": "E-02",
+      "name": "ESP32 + IMU & Depth Sensor Bench Setup",
+      "team": "Electrical",
+      "owner": "Elec SW",
+      "duration": 4,
+      "dependsOn": [],
+      "status": "Done",
+      "notes": "I2C depth sensor + IMU streaming cleanly over UART to RPi 4."
+    },
+    {
+      "id": "ROS-01",
+      "name": "Micro-ROS Bridge, 6-DOF Mixer & Failsafe",
+      "team": "ROS",
+      "owner": "Ahmed Haytham",
+      "duration": 5,
+      "dependsOn": ["E-02"],
+      "status": "In Progress",
+      "notes": "100 Hz ESP32 control loop + Two-Pass current mixer + tether-cut watchdog."
+    },
+    {
+      "id": "GUI-01",
+      "name": "React Pilot HUD, Foxglove Bridge & E-Stop",
+      "team": "GUI",
+      "owner": "Hager & Jana",
+      "duration": 6,
+      "dependsOn": ["ROS-01"],
+      "status": "Not Started",
+      "notes": "Low-latency camera grid, live depth/heading telemetry, and always-on E-Stop."
+    },
+    {
+      "id": "INT-01",
+      "name": "Dry Bench Full-Stack Integration",
+      "team": "Integration",
+      "owner": "All Leads",
+      "duration": 4,
+      "dependsOn": ["M-03", "E-01", "ROS-01", "GUI-01"],
+      "status": "Not Started",
+      "notes": "Mount electronics inside sealed housing, verify all 6 thrusters + GUI telemetry."
+    },
+    {
+      "id": "INT-02",
+      "name": "Live ROV Camera + AI Pipeline Integration",
+      "team": "Integration",
+      "owner": "AI + ROS",
+      "duration": 3,
+      "dependsOn": ["INT-01", "AI-02"],
+      "status": "Not Started",
+      "notes": "uStreamer multi-cam feed into topside YOLO overlay + <35ms latency verification."
+    },
+    {
+      "id": "ROS-02",
+      "name": "Pool Trials — Auto-Depth & Heading PID",
+      "team": "ROS",
+      "owner": "Wateen Walid",
+      "duration": 6,
+      "dependsOn": ["INT-02"],
+      "status": "Not Started",
+      "notes": "Real pool PID tuning, rosbag2 recording, and 15-min mission mock runs."
+    },
+    {
+      "id": "FLT-01",
+      "name": "Vertical Profile Float Body & Sealing",
+      "team": "Mechanical",
+      "owner": "Salma (Mech)",
+      "duration": 5,
+      "dependsOn": [],
+      "status": "Not Started",
+      "notes": "Independent vertical profile float piston & waterproof sealing."
+    },
+    {
+      "id": "FLT-02",
+      "name": "Float Comms & Standalone GUI Float Tab",
+      "team": "GUI",
+      "owner": "Jana & Moaz",
+      "duration": 4,
+      "dependsOn": ["FLT-01"],
+      "status": "Not Started",
+      "notes": "Standalone Float tab (outside ROS) plotting depth-vs-time profile & CSV export."
+    }
+  ]
+}
