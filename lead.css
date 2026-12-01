@@ -3,6 +3,8 @@
    Extends style.css with Penguins palette (#162A56, #D5DBFD, #00013F)
    ========================================================== */
 
+[hidden] { display: none !important; }
+
 .lead-main {
   max-width: 1240px;
   padding-top: 28px;
