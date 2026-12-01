@@ -1,146 +1,198 @@
 {
-  "title": "Penguins MATE ROV 2027 — Cross-Team Dependency Roadmap",
-  "kickoffDate": "",
+  "title": "Penguins MATE ROV 2027 — Full Season Dependency Roadmap",
+  "kickoffDate": "2026-12-01",
+  "targetDays": 142,
+  "useDates": true,
+  "blackouts": [
+    {
+      "id": "FINALS",
+      "label": "Finals Hold",
+      "startDate": "2026-12-13",
+      "endDate": "2027-01-17"
+    }
+  ],
+  "phases": [
+    { "id": "P1", "name": "Phase 1 · Workshops" },
+    { "id": "P2", "name": "Phase 2 · Fab & R&D" },
+    { "id": "P3", "name": "Phase 3 · Integration" },
+    { "id": "P4", "name": "Phase 4 · Pool Trials" }
+  ],
   "tasks": [
     {
-      "id": "M-01",
-      "name": "Seal Underwater Camera Housing",
-      "team": "Mechanical",
-      "owner": "Aya (Mech)",
-      "duration": 4,
+      "id": "W-01",
+      "phase": "P1",
+      "name": "Workshops & Roster Filtration",
+      "team": "Integration",
+      "owner": "All Leads",
+      "duration": 12,
       "dependsOn": [],
       "status": "In Progress",
-      "notes": "Waterproof acrylic dome + O-ring pressure test before handing camera to AI team."
+      "notes": "4 workshop sessions, Task 1 & 2, and final roster lock before Finals Hold (Dec 13)."
+    },
+    {
+      "id": "M-01",
+      "phase": "P2",
+      "name": "Seal Underwater Camera",
+      "team": "Mechanical",
+      "owner": "Aya",
+      "duration": 5,
+      "dependsOn": ["W-01"],
+      "status": "Not Started",
+      "notes": "Waterproof acrylic dome + O-ring pressure test before handing camera to AI."
     },
     {
       "id": "AI-01",
-      "name": "Collect Pool Dataset (Sealed Camera)",
+      "phase": "P2",
+      "name": "Collect Pool Dataset",
       "team": "AI",
-      "owner": "Habiba Alaaeldin",
-      "duration": 5,
+      "owner": "Habiba",
+      "duration": 8,
       "dependsOn": ["M-01"],
       "status": "Not Started",
-      "notes": "Capture underwater props under glare & blue tint once M-01 camera housing is sealed."
+      "notes": "Capture underwater mission props once M-01 camera is sealed."
     },
     {
       "id": "AI-02",
-      "name": "Train YOLO11-OBB + Color Correction",
+      "phase": "P2",
+      "name": "Train YOLO11-OBB & Track",
       "team": "AI",
-      "owner": "Mohamed NourEldeen",
-      "duration": 4,
+      "owner": "M. NourEldeen",
+      "duration": 12,
       "dependsOn": ["AI-01"],
       "status": "Not Started",
-      "notes": "Gray World + CLAHE preprocessing + ByteTrack IDs exported to ONNX/TensorRT."
+      "notes": "Gray World + CLAHE color fix + ByteTrack exported to ONNX/TensorRT."
     },
     {
       "id": "M-02",
+      "phase": "P2",
       "name": "ROV Frame & Thruster Mounts",
       "team": "Mechanical",
-      "owner": "Zeyad (Mech)",
-      "duration": 7,
-      "dependsOn": [],
-      "status": "In Progress",
-      "notes": "6-thruster vector geometry frame fabrication & buoyancy foam placement."
+      "owner": "Zeyad",
+      "duration": 14,
+      "dependsOn": ["W-01"],
+      "status": "Not Started",
+      "notes": "6-thruster vectored frame fabrication and buoyancy foam placement."
     },
     {
       "id": "M-03",
-      "name": "Main Electronics Enclosure & Sealing",
+      "phase": "P2",
+      "name": "Electronics Enclosure Seal",
       "team": "Mechanical",
-      "owner": "Mohamed Hisham",
-      "duration": 5,
+      "owner": "M. Hisham",
+      "duration": 12,
       "dependsOn": ["M-02"],
       "status": "Not Started",
-      "notes": "Watertight tube + penetrators sized for RPi 4, ESP32, and ESCs."
+      "notes": "Watertight tube + penetrators for RPi 4, ESP32, and 6 ESCs."
     },
     {
       "id": "E-01",
-      "name": "Power Distribution & ESC Harness",
+      "phase": "P2",
+      "name": "Power Bus & ESC Harness",
       "team": "Electrical",
-      "owner": "Moaz (Elec)",
-      "duration": 5,
+      "owner": "Moaz",
+      "duration": 13,
       "dependsOn": ["M-02"],
       "status": "Not Started",
-      "notes": "48V/12V bus, fuses, current sensor, and 6x ESC PWM wiring."
+      "notes": "Main power bus, fuses, kill-switch relay, and 6x ESC PWM wiring."
     },
     {
       "id": "E-02",
-      "name": "ESP32 + IMU & Depth Sensor Bench Setup",
+      "phase": "P2",
+      "name": "ESP32 + IMU & Depth Bench",
       "team": "Electrical",
       "owner": "Elec SW",
-      "duration": 4,
-      "dependsOn": [],
+      "duration": 8,
+      "dependsOn": ["W-01"],
       "status": "Done",
       "notes": "I2C depth sensor + IMU streaming cleanly over UART to RPi 4."
     },
     {
       "id": "ROS-01",
-      "name": "Micro-ROS Bridge, 6-DOF Mixer & Failsafe",
+      "phase": "P2",
+      "name": "Micro-ROS & 6-DOF Mixer",
       "team": "ROS",
       "owner": "Ahmed Haytham",
-      "duration": 5,
+      "duration": 14,
       "dependsOn": ["E-02"],
       "status": "In Progress",
-      "notes": "100 Hz ESP32 control loop + Two-Pass current mixer + tether-cut watchdog."
+      "notes": "100 Hz ESP32 control loop + Two-Pass current limiter + watchdog."
     },
     {
       "id": "GUI-01",
-      "name": "React Pilot HUD, Foxglove Bridge & E-Stop",
+      "phase": "P2",
+      "name": "React Pilot HUD & E-Stop",
       "team": "GUI",
       "owner": "Hager & Jana",
-      "duration": 6,
+      "duration": 14,
       "dependsOn": ["ROS-01"],
       "status": "Not Started",
-      "notes": "Low-latency camera grid, live depth/heading telemetry, and always-on E-Stop."
-    },
-    {
-      "id": "INT-01",
-      "name": "Dry Bench Full-Stack Integration",
-      "team": "Integration",
-      "owner": "All Leads",
-      "duration": 4,
-      "dependsOn": ["M-03", "E-01", "ROS-01", "GUI-01"],
-      "status": "Not Started",
-      "notes": "Mount electronics inside sealed housing, verify all 6 thrusters + GUI telemetry."
-    },
-    {
-      "id": "INT-02",
-      "name": "Live ROV Camera + AI Pipeline Integration",
-      "team": "Integration",
-      "owner": "AI + ROS",
-      "duration": 3,
-      "dependsOn": ["INT-01", "AI-02"],
-      "status": "Not Started",
-      "notes": "uStreamer multi-cam feed into topside YOLO overlay + <35ms latency verification."
-    },
-    {
-      "id": "ROS-02",
-      "name": "Pool Trials — Auto-Depth & Heading PID",
-      "team": "ROS",
-      "owner": "Wateen Walid",
-      "duration": 6,
-      "dependsOn": ["INT-02"],
-      "status": "Not Started",
-      "notes": "Real pool PID tuning, rosbag2 recording, and 15-min mission mock runs."
+      "notes": "Low-latency camera grid, live telemetry, Foxglove bridge & E-Stop."
     },
     {
       "id": "FLT-01",
-      "name": "Vertical Profile Float Body & Sealing",
+      "phase": "P2",
+      "name": "Vertical Float Fabrication",
       "team": "Mechanical",
-      "owner": "Salma (Mech)",
-      "duration": 5,
-      "dependsOn": [],
+      "owner": "Salma",
+      "duration": 14,
+      "dependsOn": ["W-01"],
       "status": "Not Started",
       "notes": "Independent vertical profile float piston & waterproof sealing."
     },
     {
       "id": "FLT-02",
-      "name": "Float Comms & Standalone GUI Float Tab",
+      "phase": "P2",
+      "name": "Float Comms & GUI Tab",
       "team": "GUI",
       "owner": "Jana & Moaz",
-      "duration": 4,
+      "duration": 10,
       "dependsOn": ["FLT-01"],
       "status": "Not Started",
-      "notes": "Standalone Float tab (outside ROS) plotting depth-vs-time profile & CSV export."
+      "notes": "Standalone Float tab (outside ROS) plotting depth-vs-time profile."
+    },
+    {
+      "id": "INT-01",
+      "phase": "P3",
+      "name": "Dry Bench Full Integration",
+      "team": "Integration",
+      "owner": "All Leads",
+      "duration": 10,
+      "dependsOn": ["M-03", "E-01", "ROS-01", "GUI-01"],
+      "status": "Not Started",
+      "notes": "Mount electronics inside sealed housing; verify 6 thrusters + HUD."
+    },
+    {
+      "id": "INT-02",
+      "phase": "P3",
+      "name": "Live Camera + AI + Sim",
+      "team": "Integration",
+      "owner": "AI + ROS",
+      "duration": 8,
+      "dependsOn": ["INT-01", "AI-02"],
+      "status": "Not Started",
+      "notes": "uStreamer multi-cam into topside YOLO overlay + Gazebo rehearsal."
+    },
+    {
+      "id": "ROS-02",
+      "phase": "P4",
+      "name": "Pool Trials & PID Tuning",
+      "team": "ROS",
+      "owner": "Wateen",
+      "duration": 16,
+      "dependsOn": ["INT-02"],
+      "status": "Not Started",
+      "notes": "Pool auto-depth/heading PID tuning, rosbag2 recording, Float tests."
+    },
+    {
+      "id": "INT-03",
+      "phase": "P4",
+      "name": "Mock Runs & Tech Docs",
+      "team": "Integration",
+      "owner": "All Teams",
+      "duration": 12,
+      "dependsOn": ["ROS-02", "FLT-02"],
+      "status": "Not Started",
+      "notes": "15-min timed mission drills, Pre-Dive checklist, and SID freeze."
     }
   ]
 }

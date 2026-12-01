@@ -4,16 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Dependency Gantt · Penguins MATE ROV 2027</title>
-  <meta name="description" content="Interactive cross-team dependency Gantt chart for Team Penguins MATE ROV 2027." />
+  <meta name="description" content="Interactive full-season cross-team dependency Gantt chart for Team Penguins MATE ROV 2027." />
   <link rel="icon" href="assets/logo-favicon.png" />
   <link rel="stylesheet" href="style.css?v=10" />
-  <link rel="stylesheet" href="gantt.css?v=2" />
+  <link rel="stylesheet" href="gantt.css?v=4" />
 </head>
 <body>
   <div class="water-rays" aria-hidden="true"></div>
 
   <header class="navbar">
-    <div class="nav-inner" style="max-width:1440px;">
+    <div class="nav-inner" style="max-width:1480px;">
       <div class="brand">
         <span class="logo-badge" title="Team Penguins">
           <img src="assets/logo-penguins.png?v=4" alt="Team Penguins logo" />
@@ -23,132 +23,155 @@
         </span>
         <div class="brand-text">
           <strong>DEPENDENCY GANTT</strong>
-          <span>MATE ROV 2027 · Cross-Team Roadmap</span>
+          <span>Dec 1 → Apr 21 · Finals Hold Dec 13–Jan 17</span>
         </div>
       </div>
 
       <nav class="nav-links" aria-label="Navigation">
-        <a href="index.html">← Architecture Dashboard</a>
+        <a href="index.html">← Dashboard</a>
         <a href="gantt.html" class="active">Dependency Gantt</a>
         <a href="lead.html" title="Private Lead Workshop Monitor">🔒 Lead Monitor</a>
       </nav>
     </div>
   </header>
 
-  <main style="max-width:1440px; padding-top:28px; padding-bottom:64px;">
+  <main class="gantt-page">
     <section id="gantt-roadmap" aria-labelledby="gantt-title">
-      <div class="section-head" style="margin-bottom:18px;">
-        <span class="step">01</span>
-        <div>
-          <h1 id="gantt-title" style="font-size:1.75rem;">Cross-Team Dependency Gantt</h1>
-          <p style="color:var(--text-dim); margin-top:4px;">
-            Relative-duration schedule linking Mechanical, Electrical, ROS, AI &amp; GUI. Hover any bar to spotlight its full dependency chain, or click any task to change duration / dependencies and watch downstream tasks shift automatically.
-          </p>
+      <div class="gantt-tophead">
+        <h1 id="gantt-title">Cross-Team Dependency Gantt</h1>
+        <div class="gantt-zoom-group" role="group" aria-label="Timeline zoom">
+          <button type="button" class="g-zoom is-active" data-zoom="season" title="Fit full season on screen">Season</button>
+          <button type="button" class="g-zoom" data-zoom="week" title="Week-by-week zoom">Weeks</button>
+          <button type="button" class="g-zoom" data-zoom="day" title="Day-by-day zoom">Days</button>
+          <button type="button" class="g-zoom is-active" id="gBtnDateMode" title="Toggle Calendar Dates vs Relative Days">📅 Dates</button>
         </div>
       </div>
 
       <div class="gantt-shell">
         <div class="gantt-toast" id="ganttToast" role="status" aria-live="polite" hidden></div>
 
-        <!-- Summary KPIs -->
+        <!-- Compact KPIs -->
         <div class="gantt-summary">
           <article class="gantt-kpi">
-            <span>Total Chain Length</span>
+            <span>Est. Finish</span>
             <strong id="gKpiDays">—</strong>
-            <small id="gKpiDaysSub">Relative days</small>
+            <small id="gKpiDaysSub">—</small>
           </article>
           <article class="gantt-kpi">
-            <span>Completed Tasks</span>
+            <span>Season Buffer</span>
+            <strong id="gKpiBuffer">—</strong>
+            <small id="gKpiBufferSub">vs. Apr 21</small>
+          </article>
+          <article class="gantt-kpi">
+            <span>Progress</span>
             <strong id="gKpiTasks">0 / 0</strong>
-            <small id="gKpiTasksSub">—</small>
-          </article>
-          <article class="gantt-kpi">
-            <span>Blocked Tasks</span>
-            <strong id="gKpiBlocked">0</strong>
-            <small id="gKpiBlockedSub">Waiting on prerequisite</small>
+            <small id="gKpiBlockedSub">0 waiting</small>
           </article>
           <article class="gantt-kpi gantt-kpi--crit">
             <span>Critical Path</span>
             <strong id="gKpiCrit">—</strong>
-            <small id="gKpiCritSub">Zero-slack chain</small>
+            <small id="gKpiCritSub">—</small>
           </article>
         </div>
 
-        <!-- Toolbar -->
+        <!-- Clean Single-Line Toolbar -->
         <div class="gantt-toolbar">
           <div class="gantt-filters" role="group" aria-label="Filter tasks by team">
             <button type="button" class="g-pill is-active" data-gteam="All">All</button>
-            <button type="button" class="g-pill" data-gteam="Mechanical">Mechanical</button>
-            <button type="button" class="g-pill" data-gteam="Electrical">Electrical</button>
+            <button type="button" class="g-pill" data-gteam="Mechanical">Mech</button>
+            <button type="button" class="g-pill" data-gteam="Electrical">Elec</button>
             <button type="button" class="g-pill" data-gteam="ROS">ROS</button>
             <button type="button" class="g-pill" data-gteam="AI">AI</button>
             <button type="button" class="g-pill" data-gteam="GUI">GUI</button>
-            <button type="button" class="g-pill" data-gteam="Integration">Integration</button>
+            <button type="button" class="g-pill" data-gteam="Integration">Int</button>
           </div>
 
           <div class="gantt-actions">
-            <label class="g-date-chip" title="Optional: pick a Day 1 kickoff date to preview calendar dates">
-              <span>Day 1:</span>
-              <input type="date" id="gKickoffDate" />
-            </label>
-            <button type="button" class="g-btn g-btn--accent" id="gBtnCritical">🔥 Critical Path</button>
+            <button type="button" class="g-btn" id="gBtnTogglePhases" title="Collapse or expand all phases">⊟ Phases</button>
+            <button type="button" class="g-btn g-btn--accent" id="gBtnCritical">🔥 Critical</button>
             <button type="button" class="g-btn g-btn--primary" id="gBtnAddTask">+ Add Task</button>
-            <button type="button" class="g-btn" id="gBtnEditMode">✏️ Edit Roadmap</button>
+            <button type="button" class="g-btn" id="gBtnEditMode">⚙️ Settings / Save</button>
           </div>
         </div>
 
-        <!-- Edit / Draft Bar -->
+        <!-- Settings / Finals Hold / Publish Bar -->
         <div class="gantt-edit-bar" id="ganttEditBar" hidden>
-          <span id="ganttEditMsg">Edit Mode active — click any task bar to edit duration, dependencies, or status.</span>
+          <div class="gantt-edit-bar__dates">
+            <label class="g-date-chip" title="Season Day 1">
+              <span>Start</span>
+              <input type="date" id="gKickoffDate" value="2026-12-01" />
+            </label>
+            <label class="g-date-chip g-date-chip--hold" title="Finals Exam Hold Start">
+              <span>📚 Finals</span>
+              <input type="date" id="gHoldStart" value="2026-12-13" />
+              <span>→</span>
+              <input type="date" id="gHoldEnd" value="2027-01-17" />
+            </label>
+          </div>
           <div class="gantt-edit-bar__btns">
-            <button type="button" class="g-btn" id="gBtnExport">⬇ Export roadmap.json</button>
-            <button type="button" class="g-btn g-btn--primary" id="gBtnPublish">☁️ Publish Live to GitHub</button>
+            <button type="button" class="g-btn" id="gBtnExport">⬇ JSON</button>
+            <button type="button" class="g-btn g-btn--primary" id="gBtnPublish">☁️ Publish Live</button>
             <button type="button" class="g-btn g-btn--danger" id="gBtnReset">↺ Reset</button>
           </div>
         </div>
 
         <!-- Gantt Chart Canvas -->
-        <div class="gantt-board-wrap">
-          <div class="gantt-board">
+        <div class="gantt-board-wrap" id="ganttBoardWrap">
+          <div class="gantt-board" id="ganttBoard">
             <div class="gantt-header">
               <div class="gantt-col-label">
-                <span>Task · Owner · Status</span>
-                <span>Click to Edit</span>
+                <span>Task</span>
+                <span>State</span>
               </div>
-              <div class="gantt-days-head" id="ganttDaysHead"></div>
+              <div class="gantt-timeline-head" id="ganttTimelineHead"></div>
             </div>
             <div class="gantt-body" id="ganttBody"></div>
           </div>
         </div>
 
-        <!-- Team Color Legend -->
-        <div class="gantt-legend" aria-label="Team color legend">
-          <span><i class="g-team-dot" style="background:#16a34a"></i> Mechanical</span>
-          <span><i class="g-team-dot" style="background:#d97706"></i> Electrical</span>
-          <span><i class="g-team-dot" style="background:#2563eb"></i> ROS 2</span>
-          <span><i class="g-team-dot" style="background:#06b6d4"></i> AI &amp; Vision</span>
-          <span><i class="g-team-dot" style="background:#9333ea"></i> GUI</span>
-          <span><i class="g-team-dot" style="background:#94a3b8"></i> Integration</span>
-          <span>🔒 = Waiting on unfinished prerequisite</span>
+        <!-- Minimal Legend -->
+        <div class="gantt-legend" aria-label="Legend">
+          <span><i class="g-team-dot" style="background:#16a34a"></i>Mech</span>
+          <span><i class="g-team-dot" style="background:#d97706"></i>Elec</span>
+          <span><i class="g-team-dot" style="background:#2563eb"></i>ROS</span>
+          <span><i class="g-team-dot" style="background:#06b6d4"></i>AI</span>
+          <span><i class="g-team-dot" style="background:#9333ea"></i>GUI</span>
+          <span><i class="g-team-dot" style="background:#94a3b8"></i>Int</span>
+          <span class="g-leg-sep">·</span>
+          <span><i class="g-leg-hold"></i>Finals Hold (13/12–17/1)</span>
+          <span><i class="g-leg-target"></i>MATE Apr 21</span>
+          <span class="g-leg-hint">Hover for details · Drag bar edge to resize</span>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Gantt Add/Edit Task Dialog -->
+  <!-- Floating Rich Hover Inspector -->
+  <div class="g-tooltip" id="gTooltip" hidden role="tooltip"></div>
+
+  <!-- Compact Scroll-Safe Add/Edit Task Dialog -->
   <dialog class="gantt-dialog" id="ganttTaskDialog" aria-labelledby="gDlgTitle">
     <form method="dialog" id="gTaskForm" class="g-form">
       <div class="g-dlg-head">
-        <h3 id="gDlgTitle">Add New Roadmap Task</h3>
+        <h3 id="gDlgTitle">Add Task</h3>
         <button type="button" class="g-dlg-close" data-gclose="ganttTaskDialog" aria-label="Close">✕</button>
       </div>
-      <div class="g-row-2">
+      <div class="g-row-3">
         <label class="g-field">
           <span>Task ID</span>
           <input type="text" id="gFieldId" required placeholder="M-04" />
         </label>
         <label class="g-field">
-          <span>Team / Track</span>
+          <span>Phase</span>
+          <select id="gFieldPhase">
+            <option value="P1">P1 · Workshops</option>
+            <option value="P2">P2 · Fab &amp; R&amp;D</option>
+            <option value="P3">P3 · Integration</option>
+            <option value="P4">P4 · Pool Trials</option>
+          </select>
+        </label>
+        <label class="g-field">
+          <span>Team</span>
           <select id="gFieldTeam">
             <option value="Mechanical">Mechanical</option>
             <option value="Electrical">Electrical</option>
@@ -161,12 +184,20 @@
       </div>
       <label class="g-field">
         <span>Task Name</span>
-        <input type="text" id="gFieldName" required placeholder="Seal Underwater Camera Housing" />
+        <input type="text" id="gFieldName" required placeholder="Seal Underwater Camera" />
       </label>
-      <div class="g-row-2">
+      <div class="g-row-3">
         <label class="g-field">
-          <span>Owner (Person / Sub-Team)</span>
-          <input type="text" id="gFieldOwner" placeholder="e.g. Aya (Mech)" />
+          <span>Owner</span>
+          <input type="text" id="gFieldOwner" placeholder="e.g. Aya" />
+        </label>
+        <label class="g-field">
+          <span>Active Days</span>
+          <div class="g-dur-stepper">
+            <button type="button" class="g-btn" id="gDelayMinus">−</button>
+            <input type="number" id="gFieldDuration" min="1" max="140" required value="5" />
+            <button type="button" class="g-btn" id="gDelayPlus">+</button>
+          </div>
         </label>
         <label class="g-field">
           <span>Status</span>
@@ -177,33 +208,19 @@
           </select>
         </label>
       </div>
-      <div class="g-row-2">
-        <label class="g-field">
-          <span>Duration (Days)</span>
-          <input type="number" id="gFieldDuration" min="1" max="120" required value="4" />
-        </label>
-        <div class="g-field">
-          <span>What-If Delay Test</span>
-          <div class="g-quick-delay">
-            <button type="button" class="g-btn" id="gDelayMinus">-1d</button>
-            <button type="button" class="g-btn" id="gDelayPlus">+1d</button>
-            <span>Shifts dependents!</span>
-          </div>
-        </div>
-      </div>
       <div class="g-field">
-        <span>Depends On (must finish before this task starts)</span>
+        <span>Depends On</span>
         <div class="g-deps-box" id="gDepsBox"></div>
       </div>
       <label class="g-field">
-        <span>Notes (optional)</span>
-        <textarea id="gFieldNotes" rows="2" placeholder="Deliverable, handoff requirement, or blocker notes..."></textarea>
+        <span>Notes</span>
+        <textarea id="gFieldNotes" rows="2" placeholder="Handoff or deliverable note..."></textarea>
       </label>
       <div class="g-dlg-foot">
         <button type="button" class="g-btn g-btn--danger" id="gBtnDelete" hidden>Delete</button>
         <span class="g-spacer"></span>
         <button type="button" class="g-btn" data-gclose="ganttTaskDialog">Cancel</button>
-        <button type="submit" class="g-btn g-btn--primary">Save Task</button>
+        <button type="submit" class="g-btn g-btn--primary">Save</button>
       </div>
     </form>
   </dialog>
@@ -215,30 +232,29 @@
         <h3 id="gPubTitle">Publish Live to GitHub</h3>
         <button type="button" class="g-dlg-close" data-gclose="ganttPublishDialog" aria-label="Close">✕</button>
       </div>
-      <p style="font-size:0.84rem; color:var(--text-dim);">
-        Commits your edited <code>roadmap.json</code> directly to <code>main</code> so everyone viewing the dashboard sees your changes within ~30 seconds. Requires a fine-grained PAT with <code>Contents: Read &amp; Write</code> on <code>software_dashboard</code>.
+      <p style="font-size:0.83rem; color:var(--text-dim);">
+        Commits <code>roadmap.json</code> to <code>main</code> (~30s to go live for everyone).
       </p>
       <label class="g-field">
-        <span>Dashboard Repository</span>
+        <span>Repository</span>
         <input type="text" id="gPubRepo" required value="khairycse404/software_dashboard" />
       </label>
       <label class="g-field">
-        <span>GitHub PAT (saved locally in this browser only)</span>
+        <span>GitHub PAT (<code>Contents: Read &amp; Write</code>)</span>
         <input type="password" id="gPubToken" required placeholder="github_pat_..." />
       </label>
       <div class="g-dlg-foot">
         <span class="g-spacer"></span>
         <button type="button" class="g-btn" data-gclose="ganttPublishDialog">Cancel</button>
-        <button type="submit" class="g-btn g-btn--primary" id="gBtnConfirmPublish">Publish Now</button>
+        <button type="submit" class="g-btn g-btn--primary" id="gBtnConfirmPublish">Publish</button>
       </div>
     </form>
   </dialog>
 
   <footer class="footer">
     <p>Team Penguins · IEEE Zagazig Student Branch · MATE ROV 2027</p>
-    <p class="muted">Cross-Team Dependency Roadmap · Mechanical · Electrical · ROS 2 · AI · GUI</p>
   </footer>
 
-  <script src="gantt.js?v=2"></script>
+  <script src="gantt.js?v=4"></script>
 </body>
 </html>
